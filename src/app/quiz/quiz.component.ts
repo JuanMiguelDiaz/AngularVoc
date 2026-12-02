@@ -1,12 +1,14 @@
-import { Component, OnInit, ViewChild, ElementRef, Renderer2 } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, Renderer2, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { SampleServiceService, QuizItem } from '../sample-service.service';
 
 
 @Component({
+  standalone: false,
   selector: 'app-quiz',
   templateUrl: './quiz.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./quiz.component.css']
 })
 export class QuizComponent implements OnInit {
@@ -46,7 +48,7 @@ export class QuizComponent implements OnInit {
 
   @ViewChild("userAnswerField") userAnswerField: ElementRef;
   focusOnInput(): void {
-    this.userAnswerField.nativeElement.focus();
+    this.userAnswerField?.nativeElement.focus();
    }
 
   toEdit(chosenSubject: string, ID: number) {

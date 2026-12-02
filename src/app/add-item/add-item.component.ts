@@ -1,11 +1,13 @@
-import { Component, OnInit, ViewChild, ElementRef, Renderer2 } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, Renderer2, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { SampleServiceService } from '../sample-service.service';
 
 @Component({
+  standalone: false,
   selector: 'app-add-item',
   templateUrl: './add-item.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-item.component.css']
 })
 export class AddItemComponent implements OnInit {

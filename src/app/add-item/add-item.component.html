@@ -1,22 +1,24 @@
 <div style="text-align: center;">
-	<button routerLinkActive="active" (click)="ToOverview()">Zurück zur Übersicht</button>
-	<h2>{{chosenSubject}}</h2>
-	<p>Kärtchen hinzufügen<span *ngIf="itemsAdded >= 1"> ({{itemsAdded}} gerade hinzugefügt)</span></p>
+  <button routerLinkActive="active" (click)="ToOverview()">Zurück zur Übersicht</button>
+  <h2>{{chosenSubject}}</h2>
+  <p>Kärtchen hinzufügen@if (itemsAdded >= 1) {
+    <span> ({{itemsAdded}} gerade hinzugefügt)</span>
+  }</p>
 </div>
 <div class="quizContainer">
-	<div class="quizBox"> 
-		<h2>Frage</h2>
-	<textarea #QuestionInput [(ngModel)]="question" cols="40" rows="8" style="max-width: 90%;"> </textarea>
-	</div>
-    <div class="quizBox"> 
-    	<h2>Antwort</h2>
-    	<textarea [(ngModel)]="answer" type="text" cols="40" rows="8" style="max-width: 90%;"></textarea>
-    </div>
+  <div class="quizBox">
+    <h2>Frage</h2>
+    <textarea #QuestionInput [(ngModel)]="question" cols="40" rows="8" style="max-width: 90%;"> </textarea>
+  </div>
+  <div class="quizBox">
+    <h2>Antwort</h2>
+    <textarea [(ngModel)]="answer" type="text" cols="40" rows="8" style="max-width: 90%;"></textarea>
+  </div>
 </div>
 
 <div>
-	<div style="float: left; position: relative; display: inline-block; padding: 0 16px; min-width: 64px; height: 36px; vertical-align: middle; text-align: center;">
-		<input [(ngModel)]="swapped" type="checkbox"> Auch getauschtes Kärtchen erstellen.
-	</div>
-    <button class="primaryButton" (click)="clickedSave()">Speichern</button>
+  <div style="float: left; position: relative; display: inline-block; padding: 0 16px; min-width: 64px; height: 36px; vertical-align: middle; text-align: center;">
+    <input [(ngModel)]="swapped" type="checkbox"> Auch getauschtes Kärtchen erstellen.
+  </div>
+  <button class="primaryButton" (click)="clickedSave()">Speichern</button>
 </div>

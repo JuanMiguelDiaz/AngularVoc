@@ -2,9 +2,7 @@
 
 @import url('https://fonts.googleapis.com/css?family=Roboto|Material+Icons');
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+
 
 html, body, textarea {
   font-family: Roboto,sans-serif;
@@ -167,7 +165,7 @@ input{
     padding: 50%;
     width: 32px; /* Safari */
     height: 32px; /* Safari */
-    background-color: rgb(255, 255, 255));
+    background-color: rgb(255, 255, 255);
     opacity: 0;
     transform: translate(-50%, -50%) scale(1);
     transition: opacity 1s, transform 0.5s;
@@ -250,3 +248,15 @@ input{
 .material-icons.md-16 { font-size: 16px; }
 .material-icons.md-24 { font-size: 24px; }
 .material-icons.md-48 { font-size: 48px; }
+
+/* Native replacement for the landing page's AOS fade effects. */
+[data-aos].scroll-reveal {
+  opacity: 0;
+  transition: opacity 400ms ease, transform 400ms ease;
+}
+[data-aos="fade-up"].scroll-reveal { transform: translateY(100px); }
+[data-aos="fade-right"].scroll-reveal { transform: translateX(-100px); }
+[data-aos].scroll-reveal.is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-aos].scroll-reveal { opacity: 1; transform: none; transition: none; }
+}

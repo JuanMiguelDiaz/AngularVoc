@@ -1,12 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Location } from '@angular/common';
 
 import { SampleServiceService, QuizItem } from '../sample-service.service';
 
 @Component({
+  standalone: false,
   selector: 'app-item-list',
   templateUrl: './item-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./item-list.component.css']
 })
 export class ItemListComponent implements OnInit {

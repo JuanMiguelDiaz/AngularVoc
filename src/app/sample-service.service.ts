@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {Papa} from 'ngx-papaparse';
+import Papa from 'papaparse';
 
 @Injectable({
   providedIn: 'root'
@@ -8,7 +8,7 @@ export class SampleServiceService {
 
   public globalItems;
 
-  constructor(private papa: Papa) {
+  constructor() {
     this.initializeProject();
   }
 
@@ -27,53 +27,60 @@ export class SampleServiceService {
     }
   }
 
-  importFromFile(file) {
-    if (file.type == 'text/csv') {
-      this.papa.parse(file, {
-        complete: function (results) {
-          localStorage.setItem('ImportedCSV', JSON.stringify(results.data));
-          const answers = [];
-          for (const line of JSON.parse(localStorage.getItem('ImportedCSV'))) {
-            answers.push(line[1]);
-          }
-          let count = 1;
-          const neueListe = {};
-          for (const line of JSON.parse(localStorage.getItem('ImportedCSV'))) {
-            let pairID = '';
-            if (answers.includes(line[0])) {
-              pairID = (answers.indexOf(line[0]) + 1).toString();
+  async importFromFile(file: File): Promise<void> {
+    if (!file) return;
+    await new Promise<void>((resolve, reject) => {
+      if (file.type == 'text/csv') {
+        Papa.parse<string[]>(file, {
+          skipEmptyLines: true,
+          error: reject,
+          complete: (results) => {
+            localStorage.setItem('ImportedCSV', JSON.stringify(results.data));
+            const answers = [];
+            for (const line of JSON.parse(localStorage.getItem('ImportedCSV'))) {
+              answers.push(line[1]);
             }
-            let dueDate = '';
-            if (line[7] == '') {
-              dueDate = line[6];
-            } else {
-              dueDate = line[7];
+            let count = 1;
+            const neueListe = {};
+            for (const line of JSON.parse(localStorage.getItem('ImportedCSV'))) {
+              let pairID = '';
+              if (answers.includes(line[0])) {
+                pairID = (answers.indexOf(line[0]) + 1).toString();
+              }
+              let dueDate: string;
+              if (line[7] == '') {
+                dueDate = line[6];
+              } else {
+                dueDate = line[7];
+              }
+              neueListe[count] = {
+                'question': line[0],
+                'answer': line[1],
+                'subject': line[2],
+                'phase': line[5],
+                'due': dueDate,
+                'swappedTo': pairID,
+              };
+              count += 1;
             }
-            neueListe[count] = {
-              'question': line[0],
-              'answer': line[1],
-              'subject': line[2],
-              'phase': line[5],
-              'due': dueDate,
-              'swappedTo': pairID,
-            };
-            count += 1;
-          }
 
-          localStorage.setItem('quizItems', JSON.stringify(neueListe));
-          this.loadItems();
-        }
-      });
-    } else {
-      console.log('richtig');
-      const reader: any = new FileReader();
-      reader.onload = (e) => {
-        this.globalItems = JSON.parse(e.target.result);
-        localStorage.setItem('quizItems', JSON.stringify(this.globalItems));
-      };
-      reader.readAsText(file);
-      this.loadItems();
-    }
+            localStorage.setItem('quizItems', JSON.stringify(neueListe));
+            this.initializeProject();
+            resolve();
+          }
+        });
+      } else {
+        console.log('richtig');
+        const reader: any = new FileReader();
+        reader.onerror = () => reject(reader.error);
+        reader.onload = (e) => {
+          this.globalItems = JSON.parse(e.target.result);
+          localStorage.setItem('quizItems', JSON.stringify(this.globalItems));
+          resolve();
+        };
+        reader.readAsText(file);
+      }
+    });
   }
 
 

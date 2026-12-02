@@ -1,20 +1,21 @@
 {
   "configVersion": 1,
-  "timestamp": 1555843847405,
-  "index": "https://JuanMiguelDiaz.github.io/AngularVoc/index.html",
+  "timestamp": 1796221748969,
+  "index": "/AngularVoc/index.html",
   "assetGroups": [
     {
       "name": "app",
       "installMode": "prefetch",
       "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
       "urls": [
-        "https://JuanMiguelDiaz.github.io/AngularVoc/favicon.ico",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/index.html",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/main.0987c8e78fe49b20fdc2.js",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/polyfills.ad7cebd013764164d866.js",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/runtime.26209474bfa8dc87a77c.js",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/scripts.9b1207587ef3aa866146.js",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/styles.19360458447569fbd6ed.css"
+        "/AngularVoc/favicon.ico",
+        "/AngularVoc/index.html",
+        "/AngularVoc/main-22YHVQA4.js",
+        "/AngularVoc/polyfills-LVNOU2XZ.js",
+        "/AngularVoc/styles-AGFM44NP.css"
       ],
       "patterns": []
     },
@@ -22,38 +23,39 @@
       "name": "assets",
       "installMode": "lazy",
       "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
       "urls": [
-        "https://JuanMiguelDiaz.github.io/AngularVoc/assets/background-image/trianglify.svg",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-128x128.png",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-144x144.png",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-152x152.png",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-192x192.png",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-384x384.png",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-512x512.png",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-72x72.png",
-        "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-96x96.png"
+        "/AngularVoc/assets/background-image/trianglify.svg",
+        "/AngularVoc/assets/icons/icon-128x128.png",
+        "/AngularVoc/assets/icons/icon-144x144.png",
+        "/AngularVoc/assets/icons/icon-152x152.png",
+        "/AngularVoc/assets/icons/icon-192x192.png",
+        "/AngularVoc/assets/icons/icon-384x384.png",
+        "/AngularVoc/assets/icons/icon-512x512.png",
+        "/AngularVoc/assets/icons/icon-72x72.png",
+        "/AngularVoc/assets/icons/icon-96x96.png"
       ],
       "patterns": []
     }
   ],
   "dataGroups": [],
   "hashTable": {
-    "https://JuanMiguelDiaz.github.io/AngularVoc/assets/background-image/trianglify.svg": "c5b43928238ffa2bf5240463978193e2c5185816",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-128x128.png": "dae3b6ed49bdaf4327b92531d4b5b4a5d30c7532",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-144x144.png": "b0bd89982e08f9bd2b642928f5391915b74799a7",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-152x152.png": "7479a9477815dfd9668d60f8b3b2fba709b91310",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-192x192.png": "1abd80d431a237a853ce38147d8c63752f10933b",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-384x384.png": "329749cd6393768d3131ed6304c136b1ca05f2fd",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-512x512.png": "559d9c4318b45a1f2b10596bbb4c960fe521dbcc",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-72x72.png": "c457e56089a36952cd67156f9996bc4ce54a5ed9",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/assets/icons/icon-96x96.png": "3914125a4b445bf111c5627875fc190f560daa41",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/favicon.ico": "84161b857f5c547e3699ddfbffc6d8d737542e01",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/index.html": "7661aac727413da03171e8a1f991d5bc913a0ba2",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/main.0987c8e78fe49b20fdc2.js": "527402f0e5f24955fc1b1ed6e05afc8e529e25b7",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/polyfills.ad7cebd013764164d866.js": "ce68d153e9b9b6d26b625069c0ee99ae09c6f255",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/runtime.26209474bfa8dc87a77c.js": "b62956c2192bfe5516d6374e753773901ed50ec5",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/scripts.9b1207587ef3aa866146.js": "016a76c7fe9092e6e683a5adf777a1c2b9b5e9d1",
-    "https://JuanMiguelDiaz.github.io/AngularVoc/styles.19360458447569fbd6ed.css": "3c619b2f8ee860138154ce5b989eb2bf1a629eb1"
+    "/AngularVoc/assets/background-image/trianglify.svg": "c5b43928238ffa2bf5240463978193e2c5185816",
+    "/AngularVoc/assets/icons/icon-128x128.png": "dae3b6ed49bdaf4327b92531d4b5b4a5d30c7532",
+    "/AngularVoc/assets/icons/icon-144x144.png": "b0bd89982e08f9bd2b642928f5391915b74799a7",
+    "/AngularVoc/assets/icons/icon-152x152.png": "7479a9477815dfd9668d60f8b3b2fba709b91310",
+    "/AngularVoc/assets/icons/icon-192x192.png": "1abd80d431a237a853ce38147d8c63752f10933b",
+    "/AngularVoc/assets/icons/icon-384x384.png": "329749cd6393768d3131ed6304c136b1ca05f2fd",
+    "/AngularVoc/assets/icons/icon-512x512.png": "559d9c4318b45a1f2b10596bbb4c960fe521dbcc",
+    "/AngularVoc/assets/icons/icon-72x72.png": "c457e56089a36952cd67156f9996bc4ce54a5ed9",
+    "/AngularVoc/assets/icons/icon-96x96.png": "3914125a4b445bf111c5627875fc190f560daa41",
+    "/AngularVoc/favicon.ico": "84161b857f5c547e3699ddfbffc6d8d737542e01",
+    "/AngularVoc/index.html": "181bcf871bac0d97336deaba8c499144af6fdff8",
+    "/AngularVoc/main-22YHVQA4.js": "bf495adda8e0a8381283c13b695134a07426a1ed",
+    "/AngularVoc/polyfills-LVNOU2XZ.js": "2f9a12d1b36d16ea2c21645c118124acea70f07e",
+    "/AngularVoc/styles-AGFM44NP.css": "1a1afffd7305dcdbfb55e783840cb50706deb9ef"
   },
   "navigationUrls": [
     {
@@ -72,5 +74,6 @@
       "positive": false,
       "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
     }
-  ]
+  ],
+  "navigationRequestStrategy": "performance"
 }

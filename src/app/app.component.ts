@@ -1,22 +1,17 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
-import * as AOS from 'aos';
-
-
 @Component({
+  standalone: false,
   selector: 'app-root',
   templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./app.component.css']
 })
-export class AppComponent implements OnInit {
+export class AppComponent {
   title = 'AngularVoc';
 
   constructor(private router: Router) { }
-
-  ngOnInit() {
-    AOS.init();
-  }
 
   goToLandingpage(){
     this.router.navigate(['/']);
