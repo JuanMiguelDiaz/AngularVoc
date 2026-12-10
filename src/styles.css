@@ -42,9 +42,8 @@ a:link {
 .quizContainer {
     display: grid;
     grid-gap: 8px;
-    grid-template-columns: repeat(auto-fit, 400px);
-    grid-template-rows: repeat(1, 250px);
-    max-width: 100%;
+    grid-template-columns: repeat(auto-fit, min(100%, 400px));
+    grid-auto-rows: minmax(250px, auto);
     text-align:center;
 }
 
@@ -86,8 +85,11 @@ input{
 }
 
 .quizBox {
-  min-width: 240px;
   padding: 12px;
+}
+
+.quizBox textarea {
+  max-width: 100%;
 }
 
 .subjectBox{
