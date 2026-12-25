@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796817537282,
+  "timestamp": 1798232540651,
   "index": "/AngularVoc/index.html",
   "assetGroups": [
     {
@@ -13,9 +13,9 @@
       "urls": [
         "/AngularVoc/favicon.ico",
         "/AngularVoc/index.html",
-        "/AngularVoc/main-L76V26TF.js",
+        "/AngularVoc/main-T3Y6D3SM.js",
         "/AngularVoc/polyfills-LVNOU2XZ.js",
-        "/AngularVoc/styles-ISDVVVC4.css"
+        "/AngularVoc/styles-WLFDD5RG.css"
       ],
       "patterns": []
     },
@@ -52,10 +52,10 @@
     "/AngularVoc/assets/icons/icon-72x72.png": "c457e56089a36952cd67156f9996bc4ce54a5ed9",
     "/AngularVoc/assets/icons/icon-96x96.png": "3914125a4b445bf111c5627875fc190f560daa41",
     "/AngularVoc/favicon.ico": "84161b857f5c547e3699ddfbffc6d8d737542e01",
-    "/AngularVoc/index.html": "6c512dd5285d5994fd483ba907492b5e5c73bbfe",
-    "/AngularVoc/main-L76V26TF.js": "d2473f9568fd178b37ad57cfa3c5780bfa45df6f",
+    "/AngularVoc/index.html": "c3b390b12383e48fe980de8461ea239a2af108a7",
+    "/AngularVoc/main-T3Y6D3SM.js": "1951e1baf1393a4c3b3849dd9df67776430b1165",
     "/AngularVoc/polyfills-LVNOU2XZ.js": "2f9a12d1b36d16ea2c21645c118124acea70f07e",
-    "/AngularVoc/styles-ISDVVVC4.css": "47d911e566a898f88a61bbd5a139ec7adeeec6a0"
+    "/AngularVoc/styles-WLFDD5RG.css": "f46b23077bad44351e29f7af41149de9612ac51c"
   },
   "navigationUrls": [
     {
