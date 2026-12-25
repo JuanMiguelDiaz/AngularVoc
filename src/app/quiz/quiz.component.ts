@@ -1,97 +1,76 @@
-import { Component, OnInit, ViewChild, ElementRef, Renderer2, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
-import { SampleServiceService, QuizItem } from '../sample-service.service';
-
+import { QuizItem, SampleServiceService } from '../sample-service.service';
 
 @Component({
   standalone: false,
   selector: 'app-quiz',
   templateUrl: './quiz.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./quiz.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager
 })
-export class QuizComponent implements OnInit {
+export class QuizComponent implements OnInit, AfterViewInit {
+  chosenSubject: string;
+  quizItem?: QuizItem;
+  userAnswer = '';
+  showAnswer = false;
+  answerCorrect = false;
+  numOfOpenItems = 0;
+  showNext = false;
 
-  public chosenSubject;
-  public quizItem? : QuizItem;
-  public userAnswer = "";
-  public question = "";
-  public answer = "";
-  public showAnswer = false;
-  public answerCorrect: boolean = false;
-  public numOfOpenItems : number; // TODO: When is 0, show done icon.
-  public showNext = false;
+  @ViewChild('userAnswerField') private userAnswerField?: ElementRef<HTMLTextAreaElement>;
 
-  constructor(private route: ActivatedRoute, private router: Router, private _sampleServiceService: SampleServiceService, private renderer : Renderer2) { }
+  constructor(private route: ActivatedRoute, private vocabulary: SampleServiceService) {}
 
   ngOnInit() {
-  	// Reset logic variables for each item
+    this.chosenSubject = this.route.snapshot.paramMap.get('id');
+    this.loadNextCard();
+  }
+
+  ngAfterViewInit() {
+    this.focusOnInput();
+  }
+
+  compare() {
+    this.showAnswer = true;
+    if (this.quizItem?.answer === this.userAnswer) {
+      this.userSaysRight();
+    }
+  }
+
+  userSaysRight() {
+    this.saveAnswer(true);
+  }
+
+  userSaysWrong() {
+    this.saveAnswer(false);
+    this.userAnswer = '';
+    this.focusOnInput();
+  }
+
+  onNext() {
+    this.loadNextCard();
+    this.focusOnInput();
+  }
+
+  private loadNextCard() {
     this.showAnswer = false;
     this.showNext = false;
     this.answerCorrect = false;
-    this.userAnswer = "";
-
-    let id = this.route.snapshot.paramMap.get('id');
-  	this.chosenSubject = id;
-    this.numOfOpenItems = this._sampleServiceService.getNumOfOpenItems(this.chosenSubject);
-    if (this.numOfOpenItems > 0){
-      this.quizItem = this._sampleServiceService.getRandQuizItem(this.chosenSubject);
-      this.question = this.quizItem.question;
-      this.answer = this.quizItem.answer;
-    }
+    this.userAnswer = '';
+    this.numOfOpenItems = this.vocabulary.getNumOfOpenItems(this.chosenSubject);
+    this.quizItem = this.vocabulary.getRandQuizItem(this.chosenSubject);
   }
 
-  ngAfterViewInit(){
-    this.focusOnInput();
+  private saveAnswer(correct: boolean) {
+    if (!this.quizItem) return;
+    this.quizItem = this.vocabulary.updateAfterQuiz(this.quizItem, correct);
+    this.answerCorrect = correct;
+    this.showNext = true;
+    this.numOfOpenItems = this.vocabulary.getNumOfOpenItems(this.chosenSubject);
   }
 
-  @ViewChild("userAnswerField") userAnswerField: ElementRef;
-  focusOnInput(): void {
+  private focusOnInput() {
     this.userAnswerField?.nativeElement.focus();
-   }
-
-  toEdit(chosenSubject: string, ID: number) {
-    this.router.navigate(['/editItem',chosenSubject, ID]);
   }
-
-
-  ToOverview(){
-	  this.router.navigate(['/subjects']);
-  }
-
-  compare(){
-    this.showAnswer = true;
-    if (this.answer == this.userAnswer) {
-      this.answerCorrect = true;
-      this.showNext = true;
-      this.updateAfterAnswer();
-
-    }
-  }
-
-  userSaysRight(){
-    this.answerCorrect = true;
-    this.showNext = true;
-    this.updateAfterAnswer();
-  }
-
-  userSaysWrong(){
-    this.userAnswer = "";
-    this.showNext = true;
-    this.answerCorrect = false;
-    this.updateAfterAnswer()
-    this.focusOnInput();
-  }
-
-  updateAfterAnswer(){
-    this._sampleServiceService.updateAfterQuiz(this.quizItem, this.answerCorrect);
-    this.numOfOpenItems = this._sampleServiceService.getNumOfOpenItems(this.chosenSubject);
-  }
-
-  onNext(){
-    this.ngOnInit();
-    this.ngAfterViewInit();
-  }
-
 }

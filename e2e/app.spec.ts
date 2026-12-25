@@ -19,6 +19,7 @@ test('create, edit, quiz, persist, export and delete vocabulary', async ({ page 
   await expect(page.getByText('1 gerade hinzugefügt')).toBeVisible();
   await page.getByRole('button', { name: 'Zurück zur Übersicht', exact: true }).click();
   const subject = page.locator('.subjectBox').filter({ has: page.getByRole('heading', { name: 'Migration check', exact: true }) });
+  await expect(subject.getByRole('link', { name: 'Alle anschauen' })).toHaveAttribute('href', /\/items\/Migration%20check$/);
   await subject.getByText('Alle anschauen').click();
   await expect(page.getByText('Kärtchenliste | 1 Kärtchen')).toBeVisible();
   await page.getByRole('button', { name: 'Bearbeiten', exact: true }).click();
@@ -31,6 +32,7 @@ test('create, edit, quiz, persist, export and delete vocabulary', async ({ page 
   await page.getByRole('button', { name: 'Vergleichen' }).click();
   await expect(page.getByRole('heading', { name: 'Klasse, du bist fertig hier!' })).toBeVisible();
   await page.getByRole('button', { name: 'Back to overview' }).click();
+  await expect(subject.getByText('0 fällig')).toBeVisible();
   await page.reload();
   await expect(subject.getByText('0 fällig')).toBeVisible();
   await expect(page.locator('.subjectContainer')).toHaveCSS('opacity', '1');
@@ -64,6 +66,16 @@ test('CSV and JSON imports finish before the overview refreshes', async ({ page 
   });
   await expect(page.getByRole('heading', { name: 'JSON import', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'CSV import', exact: true })).toHaveCount(0);
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{')
+  });
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'JSON import', exact: true })).toBeVisible();
+  await page.goto('./editItem/JSON%20import/999');
+  await expect(page.getByText('Dieses Kärtchen wurde nicht gefunden.')).toBeVisible();
+  await page.getByRole('link', { name: 'AngularVoc' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Dein Open-Source Vokabeltrainer' })).toBeVisible();
 });
 
 test('direct links survive a refresh on the static Pages host', async ({ page }) => {

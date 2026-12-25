@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild, ElementRef, Renderer2, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 import { SampleServiceService } from '../sample-service.service';
 
@@ -7,47 +7,37 @@ import { SampleServiceService } from '../sample-service.service';
   standalone: false,
   selector: 'app-add-item',
   templateUrl: './add-item.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./add-item.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager
 })
-export class AddItemComponent implements OnInit {
+export class AddItemComponent implements OnInit, AfterViewInit {
+  chosenSubject: string;
+  question = '';
+  answer = '';
+  swapped = false;
+  itemsAdded = 0;
 
-  public chosenSubject : string;
-  public question : string;
-  public answer : string;
-  public swapped : boolean = false;
-  public itemsAdded : number = 0;
+  @ViewChild('QuestionInput') private questionInput: ElementRef<HTMLTextAreaElement>;
 
-  constructor(private route: ActivatedRoute, private router: Router, private _sampleServiceService: SampleServiceService) { }
+  constructor(private route: ActivatedRoute, private vocabulary: SampleServiceService) {}
 
   ngOnInit() {
-  	let id = this.route.snapshot.paramMap.get('id');
-  	this.chosenSubject = id;
+    this.chosenSubject = this.route.snapshot.paramMap.get('id');
   }
 
-  ngAfterViewInit(){
-    this.focusOnInput();
-  }
-   
-  ToOverview(){
-	this.router.navigate(['/subjects']);
+  ngAfterViewInit() {
+    this.questionInput.nativeElement.focus();
   }
 
-  @ViewChild("QuestionInput") userAnswerField: ElementRef;
-  focusOnInput(): void {
-    this.userAnswerField.nativeElement.focus();
-   }
-
-  clickedSave(){
-    this._sampleServiceService.addItem({"subject": this.chosenSubject, 
-                                        "question": this.question, 
-                                        "answer": this.answer, 
-                                        "swapped": this.swapped 
-                                      });
-    this.question = "";
-    this.answer = "";
-    this.focusOnInput();
-    this.itemsAdded ++;
+  clickedSave() {
+    this.vocabulary.addItem({
+      subject: this.chosenSubject,
+      question: this.question,
+      answer: this.answer,
+      swapped: this.swapped,
+    });
+    this.question = '';
+    this.answer = '';
+    this.questionInput.nativeElement.focus();
+    this.itemsAdded++;
   }
-
 }

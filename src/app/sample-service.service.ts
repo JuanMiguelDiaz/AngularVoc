@@ -1,333 +1,206 @@
-import {Injectable} from '@angular/core';
+import { Injectable } from '@angular/core';
 import Papa from 'papaparse';
+
+type StoredItem = Omit<QuizItem, 'ID'>;
+type Vocabulary = Record<string, StoredItem>;
+
+const STORAGE_KEY = 'quizItems';
+const FINAL_PHASE = 6;
+const DAYS_BY_PHASE = [0, 1, 3, 10, 30, 90];
 
 @Injectable({
   providedIn: 'root'
 })
 export class SampleServiceService {
+  private items: Vocabulary = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {
+    1: { question: 'Hallo', answer: 'hello', subject: 'German as sample', phase: 2, due: '2018-12-25', swappedTo: 2 },
+    2: { question: 'hello', answer: 'Hallo', subject: 'German as sample', phase: 2, due: '2018-12-25', swappedTo: 1 },
+    3: { question: 'Tschüss', answer: 'bye', subject: 'German as sample', phase: 4, due: '2019-01-14', swappedTo: 4 },
+    4: { question: 'bye', answer: 'Tschüss', subject: 'German as sample', phase: 4, due: '2018-12-01', swappedTo: 3 },
+  };
 
-  public globalItems;
-
-  constructor() {
-    this.initializeProject();
-  }
-
-  /* ------------- (1) General -------------- */
-
-  loadItems() {
-    if (JSON.parse(localStorage.getItem('quizItems')) == null) {
-      return {
-        1: {'question': 'Hallo', 'answer': 'hello', 'subject': 'German as sample', 'phase': 2, 'due': '2018-12-25', 'swappedTo': 2,},
-        2: {'question': 'hello', 'answer': 'Hallo', 'subject': 'German as sample', 'phase': 2, 'due': '2018-12-25', 'swappedTo': 1,},
-        3: {'question': 'Tschüss', 'answer': 'bye', 'subject': 'German as sample', 'phase': 4, 'due': '2019-01-14', 'swappedTo': 4,},
-        4: {'question': 'bye', 'answer': 'Tschüss', 'subject': 'German as sample', 'phase': 4, 'due': '2018-12-01', 'swappedTo': 3,},
-      };
-    } else {
-      return JSON.parse(localStorage.getItem('quizItems'));
-    }
+  exportJson(): string {
+    return JSON.stringify(this.items);
   }
 
   async importFromFile(file: File): Promise<void> {
-    if (!file) return;
-    await new Promise<void>((resolve, reject) => {
-      if (file.type == 'text/csv') {
-        Papa.parse<string[]>(file, {
-          skipEmptyLines: true,
-          error: reject,
-          complete: (results) => {
-            localStorage.setItem('ImportedCSV', JSON.stringify(results.data));
-            const answers = [];
-            for (const line of JSON.parse(localStorage.getItem('ImportedCSV'))) {
-              answers.push(line[1]);
-            }
-            let count = 1;
-            const neueListe = {};
-            for (const line of JSON.parse(localStorage.getItem('ImportedCSV'))) {
-              let pairID = '';
-              if (answers.includes(line[0])) {
-                pairID = (answers.indexOf(line[0]) + 1).toString();
-              }
-              let dueDate: string;
-              if (line[7] == '') {
-                dueDate = line[6];
-              } else {
-                dueDate = line[7];
-              }
-              neueListe[count] = {
-                'question': line[0],
-                'answer': line[1],
-                'subject': line[2],
-                'phase': line[5],
-                'due': dueDate,
-                'swappedTo': pairID,
-              };
-              count += 1;
-            }
-
-            localStorage.setItem('quizItems', JSON.stringify(neueListe));
-            this.initializeProject();
-            resolve();
-          }
-        });
-      } else {
-        console.log('richtig');
-        const reader: any = new FileReader();
-        reader.onerror = () => reject(reader.error);
-        reader.onload = (e) => {
-          this.globalItems = JSON.parse(e.target.result);
-          localStorage.setItem('quizItems', JSON.stringify(this.globalItems));
-          resolve();
-        };
-        reader.readAsText(file);
-      }
+    const content = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(reader.error);
+      reader.onabort = () => reject(new Error('Import cancelled'));
+      reader.onload = () => resolve(reader.result as string);
+      reader.readAsText(file);
     });
-  }
 
-
-  initializeProject() {
-    this.globalItems = this.loadItems();
-  }
-
-
-  saveProgress() {
-    localStorage.setItem('quizItems', JSON.stringify(this.globalItems));
-  }
-
-
-  stringToDate(datestring: string) {
-    const parts = datestring.split('.');
-    if (parts[0].length == 1) {
-      parts[0] = '0' + parts[0];
+    const isCsv = file.type === 'text/csv' || /\.csv$/i.test(file.name);
+    const items: Vocabulary = isCsv ? this.parseCsv(content) : JSON.parse(content);
+    if (!items || typeof items !== 'object' || Object.values(items).some(item =>
+      !item || (item.question != null && typeof item.question !== 'string') ||
+      (item.answer != null && typeof item.answer !== 'string') ||
+      typeof item.subject !== 'string'
+    )) {
+      throw new Error('Invalid vocabulary file');
     }
-    if (parts[1].length == 1) {
-      parts[1] = '0' + parts[1];
-    }
-    const date = new Date(parts[2].concat('-', parts[1], '-', parts[0]));
-    return date;
+    this.saveProgress(items);
   }
 
-  getMax(obj): number {
-    let max = 0;
-    for (const property in obj) {
-      if (parseInt(property) > max) {
-        max = parseInt(property);
+  private parseCsv(content: string): Vocabulary {
+    const { data, errors } = Papa.parse<string[]>(content, { skipEmptyLines: true });
+    if (errors.length || data.some(row => row.length < 3)) {
+      throw new Error('Invalid CSV');
+    }
+
+    const items: Vocabulary = {};
+    const keysByText = new Map<string, string[]>();
+    const textKey = (subject: string, question: string, answer: string) =>
+      JSON.stringify([subject, question, answer]);
+
+    for (const [index, row] of data.entries()) {
+      const [question, answer, subject, , , phase, initialDue, nextDue] = row;
+      const id = String(index + 1);
+      items[id] = { question, answer, subject, phase, due: nextDue || initialDue || '' };
+
+      const signature = textKey(subject, question, answer);
+      const matchingKeys = keysByText.get(signature) ?? [];
+      matchingKeys.push(id);
+      keysByText.set(signature, matchingKeys);
+    }
+
+    // A pair must be unambiguous in both directions within the same subject.
+    for (const [key, item] of Object.entries(items)) {
+      const { subject, question, answer } = item;
+      const forward = keysByText.get(textKey(subject, question, answer));
+      const reverse = keysByText.get(textKey(subject, answer, question));
+      if (forward.length === 1 && reverse?.length === 1 && reverse[0] !== key) {
+        item.swappedTo = reverse[0];
       }
     }
-    return max;
+    return items;
   }
 
+  private saveProgress(items: Vocabulary) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    this.items = items;
+  }
 
   getSubjects(): Subject[] {
-
-    const subjectList: Subject[] = [];
-    const subjects = [];
-
-    for (const k in this.globalItems) {
-      if (!(subjects.includes(this.globalItems[k].subject)) && this.globalItems[k].subject) {
-        subjects.push(this.globalItems[k].subject);
-        subjectList.push({subject: this.globalItems[k].subject, due: 0});
-      }
-      const today = new Date(Date.now());
-      const due = new Date(this.globalItems[k].due);
-      if (due <= today) {
-        const index = subjectList.findIndex(x => x.subject == this.globalItems[k].subject);
-        subjectList[index]['due']++;
-      }
+    const subjects = new Map<string, Subject>();
+    const today = new Date();
+    for (const { subject, due } of Object.values(this.items)) {
+      if (!subject) continue;
+      const entry = subjects.get(subject) ?? { subject, due: 0 };
+      if (new Date(due) <= today) entry.due++;
+      subjects.set(subject, entry);
     }
-    console.log(subjectList);
-    return subjectList;
+    return [...subjects.values()];
   }
 
   getItemsForSubject(subject: string): QuizItem[] {
-    const Items: QuizItem[] = [];
-    for (const k in this.globalItems) {
-      if (this.globalItems[k].subject == subject) {
-        Items.push({
-          'ID': parseInt(k),
-          'question': this.globalItems[k].question,
-          'answer': this.globalItems[k].answer,
-          'subject': this.globalItems[k].subject,
-          'phase': this.globalItems[k].phase,
-          'due': this.globalItems[k].due,
-          'swappedTo': this.globalItems[k].swappedTo,
-        });
-      }
-    }
-    return Items;
+    return Object.keys(this.items)
+      .filter(id => this.items[id].subject === subject)
+      .map(id => this.getItem(id));
   }
 
-  updateDueDate(currentPhase: number): any {
-    const newDue = new Date();
-    if (currentPhase == 1) {
-      return newDue.setDate(newDue.getDate() + 1);
-    }
-    if (currentPhase == 2) {
-      return newDue.setDate(newDue.getDate() + 3);
-    }
-    if (currentPhase == 3) {
-      return newDue.setDate(newDue.getDate() + 10);
-    }
-    if (currentPhase == 4) {
-      return newDue.setDate(newDue.getDate() + 30);
-    }
-    if (currentPhase == 5) {
-      return newDue.setDate(newDue.getDate() + 90);
+  getItem(id: string): QuizItem | undefined {
+    if (!Object.hasOwn(this.items, id)) return undefined;
+    const { question, answer, subject, phase, due, swappedTo } = this.items[id];
+    return { ID: id, question: question ?? '', answer: answer ?? '', subject, phase, due, swappedTo };
+  }
+
+  getPairedItem(id: string): QuizItem | undefined {
+    const original = this.getItem(id);
+    const pairId = String(original?.swappedTo ?? '');
+    if (!pairId || pairId === id) return undefined;
+
+    // Stored links from older CSV imports may point to unrelated cards.
+    const pair = this.getItem(pairId);
+    if (pair && String(pair.swappedTo) === id && pair.subject === original.subject &&
+        pair.question === original.answer && pair.answer === original.question) {
+      return pair;
     }
   }
 
-  /* ------------- (2) For edit-item-component -------------- */
-
-  updateItem(quizItem: QuizItem) {
-    if (typeof quizItem.swappedTo !== 'undefined') {
-      this.globalItems[quizItem.swappedTo].question = quizItem.answer;
-      this.globalItems[quizItem.swappedTo].answer = quizItem.question;
-    }
-    this.globalItems[quizItem.ID] = {
-      'question': quizItem.question,
-      'answer': quizItem.answer,
-      'subject': quizItem.subject,
-      'phase': quizItem.phase,
-      'due': quizItem.due,
-      'swappedTo': quizItem.swappedTo,
-    };
-    this.saveProgress();
+  private persistItem({ ID, ...item }: QuizItem, items = this.items) {
+    this.saveProgress({ ...items, [ID]: item });
   }
 
-  deleteItem(quizItem: QuizItem) {
-    if (typeof quizItem.swappedTo !== 'undefined') {
-      delete this.globalItems[quizItem.swappedTo];
-    }
-    delete this.globalItems[quizItem.ID];
-    this.saveProgress();
+  updateItem(item: QuizItem) {
+    const pair = this.getPairedItem(item.ID);
+    const items = pair ? {
+      ...this.items,
+      [pair.ID]: { ...this.items[pair.ID], question: item.answer, answer: item.question },
+    } : this.items;
+    this.persistItem(item, items);
   }
 
-  /* ------------- (3) For add-item-component -------------- */
-  addItem(Item) {
-
-    const today = new Date(Date.now());
-    if (Item.swapped == false) {
-      const currentMax: number = this.getMax(this.globalItems);
-      this.globalItems[(currentMax + 1)] = {
-        'question': Item.question,
-        'answer': Item.answer,
-        'subject': Item.subject,
-        'phase': 1,
-        'due': today.toISOString().slice(0, 10),
-      };
-    } else {
-      const currentMax: number = this.getMax(this.globalItems);
-      this.globalItems[(currentMax + 1)] = {
-        'question': Item.question,
-        'answer': Item.answer,
-        'subject': Item.subject,
-        'phase': 1,
-        'due': today.toISOString().slice(0, 10),
-        'swappedTo': currentMax + 2
-      };
-      this.globalItems[(currentMax + 2)] = {
-        'question': Item.answer,
-        'answer': Item.question,
-        'subject': Item.subject,
-        'phase': 1,
-        'due': today.toISOString().slice(0, 10),
-        'swappedTo': currentMax + 1
-      };
-    }
-    this.saveProgress();
+  deleteItem(item: QuizItem) {
+    const pair = this.getPairedItem(item.ID);
+    const items = { ...this.items };
+    if (pair) delete items[pair.ID];
+    delete items[item.ID];
+    this.saveProgress(items);
   }
 
-  /* ------------- (4) For quiz component -------------- */
-  getRandQuizItem(subject: string): QuizItem {
-
-    const today = new Date(Date.now());
-    const listOfDue: number[] = [];
-    for (const k in this.globalItems) {
-      const due = new Date(this.globalItems[k].due);
-      if (this.globalItems[k].subject == subject && due <= today) { // Question: How could I check subjectList instead so I don't need subjects any longer?
-        listOfDue.push(parseInt(k));
-      }
+  addItem(item: { question: string; answer: string; subject: string; swapped: boolean }) {
+    const { question, answer, subject, swapped } = item;
+    const maxId = Object.keys(this.items).reduce((max, key) => Math.max(max, parseInt(key) || 0), 0);
+    const id = maxId + 1;
+    const card = { question, answer, subject, phase: 1, due: new Date().toISOString().slice(0, 10) };
+    const items: Vocabulary = { ...this.items, [id]: card };
+    if (swapped) {
+      items[id] = { ...card, swappedTo: id + 1 };
+      items[id + 1] = { ...card, question: answer, answer: question, swappedTo: id };
     }
-    const random: number = listOfDue[this.getRandom(listOfDue.length)];
-    return {
-      'ID': random,
-      'question': this.globalItems[random].question,
-      'answer': this.globalItems[random].answer,
-      'subject': this.globalItems[random].subject,
-      'phase': this.globalItems[random].phase,
-      'due': this.globalItems[random].due,
-      'swappedTo': this.globalItems[random].swappedTo,
-    };
+    this.saveProgress(items);
   }
 
-  getRandom(max) {
-    return Math.floor(Math.random() * Math.floor(max));
+  private dueIds(subject: string): string[] {
+    const today = new Date();
+    return Object.keys(this.items).filter(id => {
+      const item = this.items[id];
+      return item.subject === subject && new Date(item.due) <= today;
+    });
+  }
+
+  getRandQuizItem(subject: string): QuizItem | undefined {
+    const due = this.dueIds(subject);
+    return due.length ? this.getItem(due[Math.floor(Math.random() * due.length)]) : undefined;
   }
 
   getNumOfOpenItems(subject: string) {
-    let number = 0;
-    const today = new Date(Date.now());
-    for (const k in this.globalItems) {
-      const due = new Date(this.globalItems[k].due);
-      if (this.globalItems[k].subject == subject && due <= today) {
-        number++;
-      }
+    return this.dueIds(subject).length;
+  }
+
+  updateAfterQuiz(item: QuizItem, answerCorrect: boolean) {
+    const updated = { ...item };
+    const phase = Number(item.phase);
+    const days = DAYS_BY_PHASE[phase];
+    if (!answerCorrect) {
+      updated.phase = 1;
+    } else if (phase === FINAL_PHASE) {
+      updated.due = '';
+    } else if (days) {
+      const due = new Date();
+      due.setDate(due.getDate() + days);
+      updated.due = due.toISOString().slice(0, 10);
+      updated.phase = phase + 1;
     }
-    return number;
+    this.persistItem(updated);
+    return updated;
   }
-
-  updateAfterQuiz(quizItem: QuizItem, answerCorrect: boolean): QuizItem {
-    if (answerCorrect == true) {
-      if (quizItem.phase == 6) {
-        quizItem.due == '';
-      } else {
-        const newDue = new Date(this.updateDueDate(quizItem.phase));
-        quizItem.due = newDue.toISOString().slice(0, 10);
-        quizItem.phase++;
-      }
-    } else {
-      const today = new Date(Date.now());
-      quizItem.phase = 1;
-    }
-    this.globalItems[quizItem.ID] = {
-      'question': quizItem.question,
-      'answer': quizItem.answer,
-      'subject': quizItem.subject,
-      'phase': quizItem.phase,
-      'due': quizItem.due,
-      'swappedTo': quizItem.swappedTo,
-    };
-    this.saveProgress();
-
-    return quizItem;
-  }
-
-  getItem(id: number): QuizItem {
-    return {
-      'ID': id,
-      'question': this.globalItems[id].question,
-      'answer': this.globalItems[id].answer,
-      'subject': this.globalItems[id].subject,
-      'phase': this.globalItems[id].phase,
-      'due': this.globalItems[id].due,
-      'swappedTo': this.globalItems[id].swappedTo,
-    };
-  }
-
 }
 
-/* ------------- (5) Classes -------------- */
-
-export class Subject {
+export interface Subject {
   subject: string;
   due: number;
 }
 
-export class QuizItem {
-  public ID: number;
-  public question: string;
-  public answer: string;
-  public subject: string;
-  public phase: number;
-  public due: string;
-  public swappedTo?: number;
+export interface QuizItem {
+  ID: string;
+  question: string;
+  answer: string;
+  subject: string;
+  phase: number | string;
+  due: string;
+  swappedTo?: number | string;
 }

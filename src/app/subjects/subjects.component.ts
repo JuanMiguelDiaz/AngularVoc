@@ -1,49 +1,43 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
-import { DomSanitizer, SafeUrl} from '@angular/platform-browser';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
-import { SampleServiceService } from '../sample-service.service';
-
+import { SampleServiceService, Subject } from '../sample-service.service';
 
 @Component({
   standalone: false,
   selector: 'app-subjects',
   templateUrl: './subjects.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./subjects.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class SubjectsComponent implements OnInit {
-  
-  public subjects = [];
-  public newSubject : string = "";
-  public disableNewSubject = true;
-  public fileToImport: File = null;
+
+  public subjects: Subject[] = [];
+  public newSubject = '';
+  public importError = false;
   public downloadJsonHref: SafeUrl;
 
-  constructor(private _sampleServiceService: SampleServiceService, private router: Router, private sanitizer: DomSanitizer) { }
+  constructor(private vocabulary: SampleServiceService, private sanitizer: DomSanitizer) { }
 
   ngOnInit() {
-  	this.subjects = this._sampleServiceService.getSubjects();
+    this.refreshOverview();
+  }
+
+  private refreshOverview() {
+    this.subjects = this.vocabulary.getSubjects();
     this.downloadJsonHref = this.sanitizer.bypassSecurityTrustUrl(
-      "data:text/json;charset=UTF-8," + encodeURIComponent(JSON.stringify(this._sampleServiceService.globalItems))
+      `data:text/json;charset=UTF-8,${encodeURIComponent(this.vocabulary.exportJson())}`
     );
   }
 
-  goToQuiz(subject){
-	  this.router.navigate(['/quiz', subject]);
-  }
-
-  goToAddItem(subject){
-    this.router.navigate(['/addItem', subject]);
-  }
-
-  goToItems(subject) {
-    this.router.navigate(['/items', subject]);
-  }
-
   async handleFileInput(files: FileList) {
-    await this._sampleServiceService.importFromFile(files?.item(0));
-    this.ngOnInit();
+    const file = files?.item(0);
+    if (!file) return;
+    this.importError = false;
+    try {
+      await this.vocabulary.importFromFile(file);
+      this.refreshOverview();
+    } catch {
+      this.importError = true;
+    }
   }
-
 }

@@ -1,14 +1,13 @@
 <div style="text-align: center;">
-  <button routerLink="/subjects" routerLinkActive="active" (click)="ToOverview()">Zurück zur Übersicht</button>
+  <button routerLink="/subjects" routerLinkActive="active">Zurück zur Übersicht</button>
   <h2>{{subject}}</h2>
 </div>
 
 <div>
-  <p style="text-align: center;">Kärtchenliste | {{noOfItems}} Kärtchen</p>
+  <p style="text-align: center;">Kärtchenliste | {{itemList.length}} Kärtchen</p>
 </div>
 
 <div class="table-responsive-vertical shadow-z-1">
-  <!-- Table starts here -->
   <table id="table" class="table table-hover table-mc-light-blue">
     <thead>
       <tr>
@@ -28,7 +27,7 @@
           <td data-title="Answer">{{item.answer}}</td>
           <td data-title="Phase">{{item.phase}}</td>
           <td data-title="Due">{{item.due}}</td>
-          <td data-title="Pair ID">{{item.swappedTo}} <button class="secondaryButton" (click)="toEdit(subject, item.ID)">Bearbeiten</button></td>
+          <td data-title="Pair ID">{{item.swappedTo}} <button class="secondaryButton" [routerLink]="['/editItem', subject, item.ID]">Bearbeiten</button></td>
         </tr>
       }
     </tbody>

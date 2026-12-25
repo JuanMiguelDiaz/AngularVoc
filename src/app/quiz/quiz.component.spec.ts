@@ -13,7 +13,7 @@ describe('QuizComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppModule],
-      providers: [provideRouter([]), {provide: ActivatedRoute, useValue: {snapshot: {paramMap: convertToParamMap({subject: 'German as sample', id: '1'})}}}],
+      providers: [provideRouter([]), {provide: ActivatedRoute, useValue: {snapshot: {paramMap: convertToParamMap({subject: 'German as sample', id: 'German as sample'})}}}],
     })
     .compileComponents();
   });
@@ -24,7 +24,8 @@ describe('QuizComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('shows a question for a subject with due cards', () => {
+    expect(component.quizItem?.subject).toBe('German as sample');
+    expect(fixture.nativeElement.textContent).toContain('Vergleichen');
   });
 });
