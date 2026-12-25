@@ -1,4 +1,3 @@
-/* You can add global styles to this file, and also import other style files */
 
 @import url('https://fonts.googleapis.com/css?family=Roboto|Material+Icons');
 
@@ -25,8 +24,6 @@ a:link {
     border-top: 2px solid rgba(0,0,0,.12);
     background-color: rgb(255,255,255);
     padding: 12px;
-    -moz-box-shadow: 0 -2px 2px rgba(0,0,0,.06);
-    -webkit-box-shadow: 0 -2px 2px rgba(0,0,0,.06);
     box-shadow: 0 -2px 2px rgba(0,0,0,.06);
 }
 
@@ -47,9 +44,6 @@ a:link {
     text-align:center;
 }
 
-@media (max-width: 400px) {
-  /* CSS that should be displayed if width is equal to or less than 800px goes here */
-}
 
 table{
   text-align: center;
@@ -248,7 +242,6 @@ input{
 .material-icons.green { color: #919F01; }
 .material-icons.red { color: #EB5757; }
 .material-icons.md-16 { font-size: 16px; }
-.material-icons.md-24 { font-size: 24px; }
 .material-icons.md-48 { font-size: 48px; }
 
 /* Native replacement for the landing page's AOS fade effects. */

@@ -10,14 +10,13 @@ import { ItemListComponent } from './item-list/item-list.component';
 import { LandingPageComponent } from './landing-page/landing-page.component';
 
 const routes: Routes = [
-	//{path: "", redirectTo: '/subjects', pathMatch: 'full'},
-	{path: "", pathMatch: 'full', component: LandingPageComponent},
-	{path: 'subjects', component: SubjectsComponent},
-	{path: 'quiz/:id', component: QuizComponent},
-	{path: 'items/:subject', component: ItemListComponent},
-	{path: 'addItem/:id', component:  AddItemComponent},
-	{path: 'editItem/:subject/:id', component:  EditItemComponent},
-	{path: "**", component: PageNotFoundComponent},
+  { path: '', pathMatch: 'full', component: LandingPageComponent },
+  { path: 'subjects', component: SubjectsComponent },
+  { path: 'quiz/:id', component: QuizComponent },
+  { path: 'items/:subject', component: ItemListComponent },
+  { path: 'addItem/:id', component: AddItemComponent },
+  { path: 'editItem/:subject/:id', component: EditItemComponent },
+  { path: '**', component: PageNotFoundComponent },
 ];
 
 @NgModule({
@@ -26,4 +25,12 @@ const routes: Routes = [
 })
 export class AppRoutingModule { }
 
-export const routingComponents = [SubjectsComponent, PageNotFoundComponent, QuizComponent, AddItemComponent, EditItemComponent, ItemListComponent, LandingPageComponent]
+export const routingComponents = [
+  SubjectsComponent,
+  PageNotFoundComponent,
+  QuizComponent,
+  AddItemComponent,
+  EditItemComponent,
+  ItemListComponent,
+  LandingPageComponent,
+];

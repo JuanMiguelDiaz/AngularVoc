@@ -1,5 +1,4 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
 
 @Component({
   standalone: false,
@@ -10,11 +9,4 @@ import { Router } from '@angular/router';
 })
 export class AppComponent {
   title = 'AngularVoc';
-
-  constructor(private router: Router) { }
-
-  goToLandingpage(){
-    this.router.navigate(['/']);
-  }
-
 }
